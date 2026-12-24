@@ -4,12 +4,18 @@
     "homepage": "https://github.com/gavinz0228/modelcfg",
     "license": "MIT",
     "url": "https://github.com/gavinz0228/modelcfg/releases/download/v0.1.0/modelcfg-0.1.0.zip",
-    "hash": "65343298c49c187594bb50e866346f1cebfd2ec91408659f0f162a6effc70866",
+    "hash": "6f7cc727d4f4eebd7bfc06816f402f1dd18b63df035cfedc46a991fc7780099b",
     "depends": "nodejs",
     "bin": [
-        "modelcfg.cmd",
-        ["modelcfg.cmd", "llms"],
-        ["modelcfg.cmd", "llm-switcher"]
+        "modelcfg.bat",
+        [
+            "modelcfg.bat",
+            "llms"
+        ],
+        [
+            "modelcfg.bat",
+            "llm-switcher"
+        ]
     ],
     "checkver": "github",
     "autoupdate": {
