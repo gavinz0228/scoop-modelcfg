@@ -4,7 +4,7 @@
     "homepage": "https://github.com/gavinz0228/modelcfg",
     "license": "MIT",
     "url": "https://github.com/gavinz0228/modelcfg/releases/download/v0.1.5/modelcfg-0.1.5.zip",
-    "hash": "a54c297ddb4f22e75ff5ba58acc9182860ce0bfcd82d1f1362583c526864344e",
+    "hash": "8eb31ad8aecaa7552b814477ffd251cd09deb212ec63f54afa5cc5ea1b1ebd0a",
     "depends": "nodejs",
     "bin": [
         "modelcfg.bat"
