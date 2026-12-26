@@ -1,16 +1,21 @@
 {
-    "version": "0.1.6",
+    "version": "0.2.0",
     "description": "Switch the LLM provider/model for all your coding agents (pi, Codex CLI, OpenCode, Hermes, Claude Code, OpenClaw)",
     "homepage": "https://github.com/gavinz0228/modelcfg",
     "license": "MIT",
-    "url": "https://github.com/gavinz0228/modelcfg/releases/download/v0.1.6/modelcfg-0.1.6.zip",
-    "hash": "e2c030b9936db93687c596f7fd19cd4d47caa737a128c83bd4b653b508861a14",
+    "url": "https://registry.npmjs.org/modelcfg/-/modelcfg-0.2.0.tgz",
+    "hash": "a75b6dd7535629a63ff5d418d7adae7c4f8c116f53a91839f855506d8af74887",
     "depends": "nodejs",
     "bin": [
         "modelcfg.bat"
     ],
     "checkver": "github",
     "autoupdate": {
-        "url": "https://github.com/gavinz0228/modelcfg/releases/download/v$version/modelcfg-$version.zip"
-    }
+        "url": "https://registry.npmjs.org/modelcfg/-/modelcfg-$version.tgz"
+    },
+    "pre_install": [
+        "if (Test-Path \"$dir\\package\\bin\\cli.js\") {",
+        "    Set-Content -LiteralPath \"$dir\\modelcfg.bat\" -Encoding Ascii -Value '@node \"%~dp0package\\bin\\cli.js\" %*'",
+        "}"
+    ]
 }
