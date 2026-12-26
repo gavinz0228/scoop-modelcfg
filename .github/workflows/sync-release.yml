@@ -1,0 +1,71 @@
+name: Sync stable modelcfg releases
+on:
+  schedule:
+    - cron: '37 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sync-release.yml']
+
+permissions:
+  contents: write
+concurrency: sync-stable-modelcfg
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Verify upstream archive and update manifest
+        shell: python
+        run: |
+          import base64, hashlib, json, re, urllib.request
+          from pathlib import Path
+
+          def fetch(url):
+              with urllib.request.urlopen(url, timeout=45) as response:
+                  return response.read()
+
+          def version(value):
+              if not re.fullmatch(r'[0-9]+[.][0-9]+[.][0-9]+', value):
+                  raise ValueError('Expected stable version')
+              return tuple(map(int, value.split('.')))
+
+          release = json.loads(fetch('https://api.github.com/repos/gavinz0228/modelcfg/releases/latest'))
+          tag = release['tag_name']
+          if release['draft'] or release['prerelease'] or not tag.startswith('v'):
+              raise ValueError('Not a stable release')
+          new = tag[1:]
+          manifest = Path('bucket/modelcfg.json')
+          text = manifest.read_text()
+          data = json.loads(text)
+          old, previous = data['version'], data['hash']
+          if version(new) < version(old):
+              raise ValueError('Refusing a downgrade')
+          filename = f'modelcfg-{new}.zip'
+          url = f'https://github.com/gavinz0228/modelcfg/releases/download/{tag}/{filename}'
+          asset = next(a for a in release['assets'] if a['name'] == filename)
+          if asset['browser_download_url'] != url:
+              raise ValueError('Unexpected ZIP URL')
+          archive = fetch(url)
+          if asset['digest'] != 'sha256:' + hashlib.sha256(archive).hexdigest():
+              raise ValueError('Release digest mismatch')
+          digest = hashlib.sha256(archive).hexdigest()
+          if new == old:
+              if digest != previous:
+                  raise ValueError('Existing release changed unexpectedly')
+              print('Verified', tag)
+          else:
+              data.update(version=new, url=url, hash=digest)
+              manifest.write_text(json.dumps(data, indent=4) + chr(10))
+      - name: Publish verified change
+        run: |
+          git diff --quiet -- bucket/modelcfg.json && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- bucket/modelcfg.json
+          git commit -m 'Sync stable modelcfg release'
+          git push origin HEAD:main
