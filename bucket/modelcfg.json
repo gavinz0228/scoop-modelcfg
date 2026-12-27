@@ -1,10 +1,10 @@
 {
-    "version": "0.4.0",
+    "version": "0.4.1",
     "description": "Switch models and providers across coding agents",
     "homepage": "https://github.com/gavinz0228/modelcfg",
     "license": "MIT",
-    "url": "https://github.com/gavinz0228/modelcfg/releases/download/v0.4.0/modelcfg-0.4.0.zip",
-    "hash": "ce23f73ce730c2a51a0cc3721cdd15927271e0b92e3c9f11684ecef488984664",
+    "url": "https://github.com/gavinz0228/modelcfg/releases/download/v0.4.1/modelcfg-0.4.1.zip",
+    "hash": "63e4683d7d9e97260c8a9225749a29b76da3a9f54286f9d304f08cf9c1b11790",
     "depends": "nodejs",
     "bin": [
         "modelcfg.bat"
