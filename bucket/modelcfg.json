@@ -1,10 +1,10 @@
 {
-    "version": "0.2.0",
-    "description": "Switch the LLM provider/model for all your coding agents (pi, Codex CLI, OpenCode, Hermes, Claude Code, OpenClaw)",
+    "version": "0.3.0",
+    "description": "Switch models and providers across coding agents",
     "homepage": "https://github.com/gavinz0228/modelcfg",
     "license": "MIT",
-    "url": "https://github.com/gavinz0228/modelcfg/releases/download/v0.2.0/modelcfg-0.2.0.zip",
-    "hash": "31875046566b4f73fa3673bf5411f839e8c1ea9ed6faac066a7d5f86c165c5ba",
+    "url": "https://github.com/gavinz0228/modelcfg/releases/download/v0.3.0/modelcfg-0.3.0.zip",
+    "hash": "acff8831ff99b6bd8f9b3263f9c7a10b51365c6d0b5e6f5dd2b0ccf53fcf9277",
     "depends": "nodejs",
     "bin": [
         "modelcfg.bat"
