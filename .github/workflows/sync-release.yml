@@ -5,20 +5,21 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/sync-release.yml']
+    paths: ['.github/workflows/sync-release.yml', 'bucket/modelcfg.json']
+  pull_request:
 
 permissions:
-  contents: write
-concurrency: sync-stable-modelcfg
+  contents: read
+concurrency: sync-stable-modelcfg-${{ github.ref }}
 
 jobs:
-  sync:
+  prepare:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
     steps:
       - uses: actions/checkout@v6
-        with:
-          ref: main
       - name: Verify upstream archive and update manifest
         shell: python
         env:
@@ -66,6 +67,56 @@ jobs:
           else:
               data.update(version=new, url=url, hash=digest)
               manifest.write_text(json.dumps(data, indent=4) + chr(10))
+      - id: diff
+        run: |
+          if git diff --quiet -- bucket/modelcfg.json; then changed=false; else changed=true; fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manifest
+          path: bucket/modelcfg.json
+
+  install-test:
+    needs: prepare
+    # Scheduled runs only install when there is a new release.
+    if: needs.prepare.outputs.changed == 'true' || github.event_name != 'schedule'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: manifest
+          path: bucket
+      - name: Install from this manifest and run it
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          iex "& {$(irm get.scoop.sh)} -RunAsAdmin"
+          $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
+          scoop install .\bucket\modelcfg.json
+          $expected = "modelcfg@" + (Get-Content bucket/modelcfg.json | ConvertFrom-Json).version
+          $actual = modelcfg --version
+          if ($actual -ne $expected) { throw "Expected $expected, got $actual" }
+          $env:MODELCFG_HOME = Join-Path $env:RUNNER_TEMP 'fixture'
+          modelcfg all ollama/example --include-missing --dry-run
+          if ($LASTEXITCODE -ne 0) { throw 'Dry run failed' }
+
+  publish:
+    needs: [prepare, install-test]
+    if: needs.prepare.outputs.changed == 'true' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v5
+        with:
+          name: manifest
+          path: bucket
       - name: Publish verified change
         run: |
           git diff --quiet -- bucket/modelcfg.json && exit 0
